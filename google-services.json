@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "401672954166",
+    "firebase_url": "https://studypanda-6822e-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "studypanda-6822e",
+    "storage_bucket": "studypanda-6822e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:401672954166:android:1a3b52bd4b6b8c22f35397",
+        "android_client_info": {
+          "package_name": "com.studypandaa.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "401672954166-389rpm37r4h7v8ofc6pk2ga6jcevp7vs.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAOfsubPy3kHEY5dGqmbLS3CwA9YFZ69xU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "401672954166-389rpm37r4h7v8ofc6pk2ga6jcevp7vs.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
