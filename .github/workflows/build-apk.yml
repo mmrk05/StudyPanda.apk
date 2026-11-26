@@ -19,7 +19,7 @@ jobs:
           java-version: 21
       - name: Install and add Android
         run: |
-          npm install
+          npm install --legacy-peer-deps
           npx cap add android
           npm run icons
       - name: Add google-services.json
