@@ -21,7 +21,7 @@ jobs:
         run: |
           npm install --legacy-peer-deps
           npx cap add android
-          npm run icons
+          npx capacitor-assets generate --android --iconBackgroundColor '#0a1f12' --iconBackgroundColorDark '#0a1f12'
       - name: Add google-services.json
         run: cp google-services.json android/app/google-services.json
       - name: Use fixed debug keystore
