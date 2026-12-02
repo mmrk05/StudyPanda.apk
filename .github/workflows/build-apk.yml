@@ -3,8 +3,36 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
+  # 1) Web app ko GitHub Pages pe daalta hai (yahi live update hai)
+  pages:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: unzip -o studypanda-apk-build.zip
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: www
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+  # 2) APK: ye sirf ek baar install karna hai, baad me update apne aap aayega
   build:
+    needs: pages
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,11 +45,18 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - name: Point app to live URL
+        run: |
+          OWNER=$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
+          REPO=${GITHUB_REPOSITORY#*/}
+          export APP_URL="https://${OWNER}.github.io/${REPO}/"
+          echo "App URL: $APP_URL"
+          node -e "const fs=require('fs');const c=JSON.parse(fs.readFileSync('capacitor.config.json','utf8'));c.server={url:process.env.APP_URL,androidScheme:'https'};fs.writeFileSync('capacitor.config.json',JSON.stringify(c,null,2))"
       - name: Install and add Android
         run: |
-          npm install --legacy-peer-deps
+          npm install
           npx cap add android
-          npx capacitor-assets generate --android --iconBackgroundColor '#0a1f12' --iconBackgroundColorDark '#0a1f12'
+          npm run icons
       - name: Add google-services.json
         run: cp google-services.json android/app/google-services.json
       - name: Use fixed debug keystore
