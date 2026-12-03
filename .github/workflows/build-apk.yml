@@ -1,4 +1,4 @@
-name: Build APK
+nname: Build APK
 on:
   workflow_dispatch:
   push:
@@ -33,7 +33,7 @@ jobs:
           sed -i "s/__BUILD__/$BUILD/" site/index.html
           echo "{\"build\":\"$BUILD\"}" > site/version.json
           echo "Build: $BUILD"
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: site
       - id: deploy
@@ -135,3 +135,4 @@ jobs:
         with:
           name: StudyPanda-Admin-APK
           path: adminapp/android/app/build/outputs/apk/debug/app-debug.apk
+
