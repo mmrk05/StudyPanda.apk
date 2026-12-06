@@ -162,7 +162,7 @@ function lbt(){if(on)rd('/batches').then(function(d){bt=d?(Array.isArray(d)?d:Ob
 var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function chipB(b){if(b.access!=='free'&&+b.price>0)return '<span class="chip warn">₹'+(+b.price)+(b.valid?' · '+esc(b.valid):'')+'</span>';if(b.access==='paid')return '<span class="chip warn">Paid · set price</span>';return '<span class="chip good">Free</span>'}
 
-var BUILD='__BUILD__';
+var BUILD='1796567251';
 function hasBuild(){return /^\d+$/.test(BUILD)}
 function buildLabel(){if(!hasBuild())return 'dev (not from GitHub)';var d=new Date(+BUILD*1000);return d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()+', '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
 function chkNew(){if(!hasBuild())return;fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){var rb=d&&d.build?String(d.build):'';if(rb&&rb!==BUILD&&location.search.indexOf('v='+rb)<0)location.replace(location.pathname+'?v='+rb)}).catch(function(){})}
