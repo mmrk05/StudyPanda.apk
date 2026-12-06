@@ -1,6 +1,11 @@
 name: Build APK
 on:
   workflow_dispatch:
+    inputs:
+      apk_version:
+        description: 'APK version number (same number you put in the admin app). Leave empty to use apk-version.txt'
+        required: false
+        default: ''
   push:
     branches: [main]
 
@@ -68,7 +73,9 @@ jobs:
           npm run icons
       - name: Set app version code
         run: |
-          APK_CODE=$(tr -d '[:space:]' < apk-version.txt)
+          APK_CODE="${{ github.event.inputs.apk_version }}"
+          if [ -z "$APK_CODE" ]; then APK_CODE=$(tr -d '[:space:]' < apk-version.txt); fi
+          echo "APK version code: $APK_CODE"
           sed -i "s/versionCode 1/versionCode $APK_CODE/" android/app/build.gradle
           grep -n "versionCode" android/app/build.gradle
       - name: Add google-services.json
