@@ -215,7 +215,7 @@ button.brand{display:flex;align-items:center;gap:10px}
   function payBatch(){return batches.filter(function(b){return b.id===ui.paybid})[0]||null}
   function batchOk(b){
     if(!b)return true;
-    if(b.access!=='free'&&+b.price>0)return !!(bRecs[b.id]&&bRecs[b.id].status==='approved')||!!(subRec&&subRec.status==='approved');
+    if(b.access!=='free'&&+b.price>0)return !!(bRecs[b.id]&&bRecs[b.id].status==='approved');
     return true}
   function pullSub(){if(!session)return;
     Promise.all([rd('/subs/'+session).catch(function(){return null}),rd('/bsubs/'+session).catch(function(){return null})]).then(function(r){
@@ -448,6 +448,11 @@ button.brand{display:flex;align-items:center;gap:10px}
 
   /* ---------- account pages (each on its own screen) ---------- */
   function back(){return '<button class="back" data-a="page" data-k="account">← Account</button>'}
+  function mySubs(){
+    var ids=Object.keys(bRecs||{}).filter(function(i){return bRecs[i]});
+    if(!ids.length)return '';
+    return '<div class="card"><h3 style="font-size:17px">My subscriptions</h3>'+ids.map(function(i){var r=bRecs[i],b=batches.filter(function(x){return x.id===i})[0],st=r.status||'';
+      return '<div class="row" style="border-top:1px solid var(--line);padding-top:8px"><b style="min-width:0">'+esc((b&&b.t)||r.bname||'Batch')+'</b><span class="chip'+(st==='approved'?' good':st==='pending'?' warn':'')+'">'+(st==='approved'?'Active':st==='pending'?'Under verification':'Rejected')+'</span></div>'}).join('')+'</div>'}
   function account(){
     var u=me(),done=Object.keys(u.done||{}).length,att=Object.keys(u.tests||{}).length;
     function item(k,i,t,s){return '<button class="item" data-a="page" data-k="'+k+'">'+ic(i)+'<span class="t"><b>'+t+'</b><span class="muted">'+s+'</span></span>'+CHEV+'</button>'}
@@ -457,7 +462,7 @@ button.brand{display:flex;align-items:center;gap:10px}
         item('profile','user','Profile','Name, email and plan')+
         item('refer','gift','Refer and earn','Code '+esc(u.code))+
         item('look','moon','Appearance','Light, dark or system')+
-      '</div><button class="btn ghost" data-a="chkupd">Check for update</button><p class="muted" style="text-align:center;margin:0">Version: '+buildLabel()+(ui.apkb?' · app build '+ui.apkb:'')+'</p><button class="btn ghost" data-a="logout">Log out</button>';
+      '</div>'+mySubs()+'<button class="btn ghost" data-a="chkupd">Check for update</button><p class="muted" style="text-align:center;margin:0">Version: '+buildLabel()+(ui.apkb?' · app build '+ui.apkb:'')+'</p><button class="btn ghost" data-a="logout">Log out</button>';
   }
   function profilePage(){
     var u=me();
@@ -521,7 +526,7 @@ button.brand{display:flex;align-items:center;gap:10px}
 
 
   /* ---------- app update check ---------- */
-  var BUILD='1796566171';
+  var BUILD='1796566939';
   function hasBuild(){return /^\d+$/.test(BUILD)}
   function buildLabel(){if(!hasBuild())return 'dev';var d=new Date(+BUILD*1000);return d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getFullYear()+', '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
   var lastChk=0;
