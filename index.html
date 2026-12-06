@@ -214,16 +214,15 @@ button.brand{display:flex;align-items:center;gap:10px}
   function subOk(){var s=mySub();return !(+SET.price>0)||!!(s&&s.status==='approved')}
   function payBatch(){return batches.filter(function(b){return b.id===ui.paybid})[0]||null}
   function batchOk(b){
-    if(!b)return subOk();
-    if(b.access==='free')return true;
-    if(b.access==='paid'){if(!(+b.price>0))return subOk();return !!(bRecs[b.id]&&bRecs[b.id].status==='approved')||!!(subRec&&subRec.status==='approved')}
-    return subOk()}
+    if(!b)return true;
+    if(b.access!=='free'&&+b.price>0)return !!(bRecs[b.id]&&bRecs[b.id].status==='approved')||!!(subRec&&subRec.status==='approved');
+    return true}
   function pullSub(){if(!session)return;
     Promise.all([rd('/subs/'+session).catch(function(){return null}),rd('/bsubs/'+session).catch(function(){return null})]).then(function(r){
       subRec=r[0]||null;bRecs=r[1]||{};
       if(ui.pay&&batchOk(payBatch())){if(ui.pay==='__open'){ui.bid=ui.paybid;ui.sub=null;ui.annAll=false;ui.open=null;ui.page='physics';ui.pay=null}else{ui.vid=ui.pay;ui.pay=null}}render()})}
   function payPage(){
-    var u=me(),bt0=payBatch(),per=!!(bt0&&bt0.access==='paid'&&+bt0.price>0),
+    var u=me(),bt0=payBatch(),per=!!(bt0&&bt0.access!=='free'&&+bt0.price>0),
       I=per?{p:+bt0.price,plan:bt0.plan||bt0.t,valid:bt0.valid,upi:bt0.upi||SET.upi,payee:bt0.payee||SET.payee,link:bt0.link||SET.link,rec:bRecs[bt0.id]}:{p:+SET.price,plan:SET.plan,valid:SET.valid,upi:SET.upi,payee:SET.payee,link:SET.link,rec:mySub()},
       sb=I.rec,st=sb?sb.status:'';
     var upi=I.upi?'upi://pay?pa='+encodeURIComponent(I.upi)+'&pn='+encodeURIComponent(I.payee||'StudyPanda')+'&am='+I.p+'&cu=INR&tn='+encodeURIComponent('StudyPanda '+u.name):'';
@@ -365,7 +364,7 @@ button.brand{display:flex;align-items:center;gap:10px}
     var r=allBatches().filter(function(b){return (ui.tab==='all'||(ui.tab==='fav'?fav[b.id]:b.src===ui.tab))&&(b.t+' '+b.s+' '+b.tags.join(' ')).toLowerCase().indexOf(q)>=0});
     if(!r.length)return '<div class="card muted">'+(ui.tab==='fav'&&!q?'No favourite batches yet. Tap the heart on a batch.':(!q&&ui.tab!=='all'?'No batches in this section yet.':(allBatches().length?'No batches match your search.':'No batches added yet.')))+'</div>';
     return r.map(function(b){
-      return '<div class="card">'+(b.img?'<img class="bimg" src="'+esc(b.img)+'" alt="" loading="lazy">':'')+'<div class="row"><div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">'+b.tags.map(function(t,i){return '<span class="chip'+(i?' good':'')+'">'+esc(t)+'</span>'}).join('')+(b.access==='free'?'<span class="chip good">Free</span>':(b.access==='paid'?(+b.price>0?'<span class="chip warn">₹'+(+b.price)+(b.valid?' · '+esc(b.valid):'')+'</span>':'<span class="chip good">Free</span>'):''))+'</div>'+ib('fav',b.id,'heart','Favorite',fav[b.id])+'</div>'+
+      return '<div class="card">'+(b.img?'<img class="bimg" src="'+esc(b.img)+'" alt="" loading="lazy">':'')+'<div class="row"><div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">'+b.tags.map(function(t,i){return '<span class="chip'+(i?' good':'')+'">'+esc(t)+'</span>'}).join('')+(b.access!=='free'&&+b.price>0?'<span class="chip warn">₹'+(+b.price)+(b.valid?' · '+esc(b.valid):'')+'</span>':'<span class="chip good">Free</span>')+'</div>'+ib('fav',b.id,'heart','Favorite',fav[b.id])+'</div>'+
         '<h3 style="font-size:17px">'+esc(b.t)+'</h3><span class="muted">'+esc(b.s)+'</span>'+
         '<div class="when"><span class="muted"><svg viewBox="0 0 24 24">'+ICON.cal+'</svg>'+esc(b.d)+'</span><span class="row" style="gap:8px">'+(b.tg?'<a class="btn ghost small" style="display:inline-block" href="'+esc(b.tg)+'" target="_blank" rel="noopener">Telegram</a>':'')+'<button class="btn small" data-a="study" data-k="'+b.id+'">'+(batchOk(b)?'Study →':'🔒 Unlock')+'</button></span></div></div>';
     }).join('');
@@ -508,7 +507,7 @@ button.brand{display:flex;align-items:center;gap:10px}
   /* ---------- events ---------- */
   document.addEventListener('input',function(e){if(e.target.id==='rf')ui.rf=e.target.value.trim().toUpperCase();if(e.target.id==='ph')ui.ph=e.target.value;if(e.target.id==='em')ui.em=e.target.value;if(e.target.id==='pw')ui.pw=e.target.value;if(e.target.id==='pn')ui.pname=e.target.value.trim();if(e.target.id==='pc')ui.pcode=e.target.value;if(e.target.id==='sq'){ui.q=e.target.value;var bl=document.getElementById('bl');if(bl)bl.innerHTML=batchList()+vlist()}});
   document.addEventListener('submit',function(e){
-    if(e.target.id==='payf'){e.preventDefault();var pb=payBatch(),per2=!!(pb&&pb.access==='paid'&&+pb.price>0),rec={uid:session,email:me().email,name:me().name,utr:document.getElementById('utr').value.trim(),status:'pending',ts:Date.now()},wr;
+    if(e.target.id==='payf'){e.preventDefault();var pb=payBatch(),per2=!!(pb&&pb.access!=='free'&&+pb.price>0),rec={uid:session,email:me().email,name:me().name,utr:document.getElementById('utr').value.trim(),status:'pending',ts:Date.now()},wr;
       if(per2){rec.bid=pb.id;rec.bname=pb.t;rec.price=+pb.price;wr=db.ref('bsubs/'+session+'/'+pb.id).set(rec).then(function(){bRecs[pb.id]=rec})}
       else{wr=db.ref('subs/'+session).set(rec).then(function(){subRec=rec})}
       wr.then(function(){toast('Request sent');render()}).catch(function(){toast('Could not send. Ask the admin to publish the latest database rules.')});
@@ -522,7 +521,7 @@ button.brand{display:flex;align-items:center;gap:10px}
 
 
   /* ---------- app update check ---------- */
-  var BUILD='1796547393';
+  var BUILD='1796565939';
   function hasBuild(){return /^\d+$/.test(BUILD)}
   function buildLabel(){if(!hasBuild())return 'dev';var d=new Date(+BUILD*1000);return d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getFullYear()+', '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
   var lastChk=0;
@@ -542,6 +541,17 @@ button.brand{display:flex;align-items:center;gap:10px}
   checkUpdate(false);
   try{var AI=plug('App');if(AI&&AI.getInfo)AI.getInfo().then(function(i){ui.apkb=+(i&&i.build)||0;render()}).catch(function(){})}catch(e){}
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checkUpdate(false)});
+  function refreshAll(){lastChk=0;if(session){loadAll()}checkUpdate(false);toast('Refreshing…')}
+
+  /* ---------- pull down to refresh ---------- */
+  (function(){
+    var sy=0,pull=0,act=false,ind=null,TH=70;
+    function mk(){if(ind)return ind;ind=document.createElement('div');ind.setAttribute('aria-hidden','true');ind.style.cssText='position:fixed;left:50%;top:0;z-index:60;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:99px;padding:8px 16px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none;transition:transform .15s;transform:translate(-50%,-80px)';document.body.appendChild(ind);return ind}
+    function hide(){if(ind)ind.style.transform='translate(-50%,-80px)'}
+    document.addEventListener('touchstart',function(e){act=false;if((window.scrollY||0)>0||!e.touches||e.touches.length!==1)return;sy=e.touches[0].clientY;pull=0;act=true},{passive:true});
+    document.addEventListener('touchmove',function(e){if(!act)return;if((window.scrollY||0)>0){act=false;hide();return}var dy=e.touches[0].clientY-sy;if(dy<=0){pull=0;hide();return}pull=Math.min(dy,130);var el=mk();el.textContent=pull>=TH?'↻ Release to refresh':'↓ Pull down to refresh';el.style.transform='translate(-50%,calc('+Math.round(pull*0.55)+'px + env(safe-area-inset-top,0px) - 10px))'},{passive:true});
+    document.addEventListener('touchend',function(){if(!act)return;act=false;hide();if(pull>=TH)refreshAll();pull=0},{passive:true});
+  })();
 
   /* ---------- APK (native) update ---------- */
   function checkApk(manual){
