@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>StudyPanda</title>
+<link rel="icon" href="logo-96.png">
+<meta name="theme-color" content="#0a1f12">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: sticky top bar (brand + account), big two-way section switch under it, one full page per screen. */
+:root{
+  --bg:#f2f5f4; --surface:#ffffff; --fg:#10201e; --muted:#5b6f6b; --line:#dbe5e2;
+  --accent:#0f766e; --accent-fg:#ffffff; --accent-soft:#d9efeb;
+  --acc2:#5b4bd6; --acc2-fg:#ffffff; --acc2-soft:#e6e3fb;
+  --warn:#b45309; --warn-soft:#fdecd2; --good:#15803d; --bad:#b91c1c;
+  --display:'Space Grotesk',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c1615; --surface:#142321; --fg:#e6f1ef; --muted:#93aaa6; --line:#244039;
+  --accent:#34d1c0; --accent-fg:#06231f; --accent-soft:#17403b;
+  --acc2:#a99cff; --acc2-fg:#17123f; --acc2-soft:#2a2552;
+  --warn:#f0b35a; --warn-soft:#3a2d14; --good:#5fd18b; --bad:#f08a8a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1615; --surface:#142321; --fg:#e6f1ef; --muted:#93aaa6; --line:#244039;
+  --accent:#34d1c0; --accent-fg:#06231f; --accent-soft:#17403b;
+  --acc2:#a99cff; --acc2-fg:#17123f; --acc2-soft:#2a2552;
+  --warn:#f0b35a; --warn-soft:#3a2d14; --good:#5fd18b; --bad:#f08a8a; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.2}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.shell{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.shell[data-sec="toppers"]{--accent:var(--acc2);--accent-fg:var(--acc2-fg);--accent-soft:var(--acc2-soft)}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:12px 0 10px;display:flex;flex-direction:column;gap:12px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.bar0{display:flex;align-items:center;justify-content:space-between}
+.brand{font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:-.01em}
+button.brand{background:none;border:0;padding:0;color:inherit;text-align:left}
+.brand i{font-style:normal;color:var(--accent)}
+.avatar{width:40px;height:40px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-fg);font-weight:700;font-family:var(--display)}
+.switch{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--surface);border:1px solid var(--line);padding:5px;border-radius:16px}
+.switch button{border:0;background:none;padding:11px 4px;border-radius:12px;font-family:var(--display);font-weight:700;font-size:14px;color:var(--muted)}
+.switch button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+main{flex:1;padding:6px 0 40px;display:flex;flex-direction:column;gap:14px}
+.hero{border-radius:20px;padding:20px;color:var(--accent-fg);background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 62%,#000));display:flex;flex-direction:column;gap:10px}
+.hero .muted{color:inherit;opacity:.85}
+.hero .bar{background:rgba(255,255,255,.28)}
+.hero .bar span{background:var(--accent-fg)}
+.hero h2{font-size:24px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center}
+.stat b{display:block;font-family:var(--display);font-size:20px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+.chip{font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.muted{color:var(--muted);font-size:13px}
+.btn{background:var(--accent);color:var(--accent-fg);border:0;border-radius:12px;padding:12px 16px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+.btn.small{padding:7px 14px;font-size:13px;border-radius:10px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:13px;font-weight:600}
+input[type=text],input[type=tel],input:not([type]){background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;width:100%}
+.err{color:var(--bad);font-size:13px;min-height:18px}
+.bar{height:7px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--accent);border-radius:9px}
+.lesson{display:flex;align-items:center;gap:10px;padding:11px 0;border:0;border-top:1px solid var(--line);text-align:left;background:none;width:100%}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:12px}
+.dot.on{background:var(--good);border-color:var(--good);color:#fff}
+.code{font-family:var(--display);font-size:30px;font-weight:700;letter-spacing:.1em;color:var(--accent)}
+.opt{width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.opt.right{border-color:var(--good);background:var(--accent-soft)}
+.opt.wrong{border-color:var(--bad)}
+.plan.current{border:2px solid var(--accent)}
+ul.tick{margin:0;padding-left:18px;font-size:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;background:var(--line);padding:4px;border-radius:12px}
+.seg button{border:0;background:none;padding:9px;border-radius:9px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--fg)}
+.seg.tabs{display:flex;overflow-x:auto;scrollbar-width:none}
+.seg.tabs::-webkit-scrollbar{display:none}
+.seg.tabs button{flex:none;white-space:nowrap;padding:9px 14px}
+.menu{padding:4px 16px}
+.item{display:flex;align-items:center;gap:14px;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:14px 0;text-align:left}
+.item:first-child{border-top:0}
+.ico{width:38px;height:38px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.ico svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.item .t{flex:1;min-width:0}
+.item .t b{display:block}
+.chev{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2}
+.back{align-self:flex-start;display:flex;align-items:center;gap:6px;background:none;border:0;color:var(--accent);font-weight:600;padding:4px 0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:12px;font-size:13px;z-index:20}
+.authwrap{justify-content:center;padding:32px 0}
+input[type=email],input[type=password]{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:13px 14px;width:100%;font-size:16px;color:var(--fg)}
+input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
+.au{display:flex;flex-direction:column;gap:22px;padding:8px 4px}
+.au .top{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.au .logo.big{width:88px;height:88px;box-shadow:0 8px 24px rgba(15,118,110,.25);margin:0 0 8px}
+.au .brand{font-size:30px}
+.au .tag{color:var(--muted);font-size:14px;margin:0}
+.au .box{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 30px rgba(0,0,0,.06)}
+.au .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);padding:4px;border-radius:14px}
+.au .tabs button{border:0;background:none;padding:11px;border-radius:11px;font-family:var(--display);font-weight:700;font-size:14px;color:var(--muted)}
+.au .tabs button.on{background:var(--accent);color:var(--accent-fg)}
+.au .pwrap{position:relative}
+.au .pwrap input{padding-right:64px}
+.au .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--accent);font-weight:600;font-size:13px;padding:8px 10px}
+.au .btn{padding:14px 16px;font-size:16px;border-radius:14px}
+.au .lnk{background:none;border:0;color:var(--accent);font-weight:600;font-size:14px;padding:4px;align-self:center}
+
+.hbar{display:flex;align-items:center;gap:6px}
+.hbar .avatar{width:38px;height:38px}
+.ib{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--fg);display:grid;place-items:center;padding:0;flex:none}
+.ib svg,.qb svg,.when svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ib.on svg{fill:#ef4444;stroke:#ef4444}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qb{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 8px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font-weight:600;font-size:14px;text-decoration:none}
+.qb.on{background:var(--accent);color:var(--accent-fg);border-color:transparent}
+.thumb{position:relative;border-radius:14px;min-height:150px;padding:16px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+.thumb span{font-size:12px;font-weight:700;letter-spacing:.08em;opacity:.9}
+.thumb b{font-family:var(--display);font-size:21px;line-height:1.15;text-transform:uppercase;text-wrap:balance}
+.thumb .ib{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.4);border-color:transparent;color:#fff}
+.when{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border-radius:12px;padding:8px 8px 8px 12px}
+.when{flex-wrap:wrap;gap:8px;padding:6px 6px 6px 10px}
+.when>.muted{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;white-space:nowrap}
+.when .muted svg{width:14px;height:14px}
+.when .btn.small{padding:6px 12px;font-size:12px;border-radius:9px}
+.bimg{width:100%;aspect-ratio:16/9;height:auto;object-fit:cover;border-radius:12px;display:block}
+.irow{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.idot{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:none;color:var(--accent-fg);padding:0;font-size:14px;display:grid;place-items:center}
+.idot.on{background:var(--accent);border-color:var(--accent)}
+.imain{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;background:none;border:0;padding:0;text-align:left;color:inherit}
+.chip.good{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
+textarea{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;width:100%;min-height:80px;font:inherit;color:inherit;resize:vertical}
+.vth{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,var(--accent),#0b3d4a);display:grid;place-items:center;overflow:hidden}
+.vth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vth i{position:relative;width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;color:#fff;font-style:normal}
+.vp{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#000}
+a.btn{text-decoration:none;text-align:center;display:block}
+.logo{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none;display:block}
+.logo.big{width:96px;height:96px;margin-bottom:6px}
+button.brand{display:flex;align-items:center;gap:10px}
+</style>
+
+</head>
+<body>
+<div id="app"></div><div id="rcap"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+(function(){
+  var mem={};
+  function get(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return mem[k]!==undefined?mem[k]:d}}
+  function set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){mem[k]=v}}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+  /* ---------- sample content (replace with your own) ---------- */
+  var quiz=[
+    {q:'A body moves with constant velocity. Its acceleration is',o:['Zero','Constant and non-zero','Increasing','Decreasing'],a:0},
+    {q:'The SI unit of torque is',o:['N','N m','J s','W'],a:1},
+    {q:'Which quantity is conserved in an elastic collision?',o:['Only momentum','Only kinetic energy','Momentum and kinetic energy','Neither'],a:2}
+  ];
+  var tests=['Mock Test 1: Mechanics','Mock Test 2: Electrostatics','Mock Test 3: Full syllabus'];
+  var tips=[['Revise within 24 hours','Re-solve three numericals from each lecture the next day.'],['Keep an error log','Write each wrong answer, its cause, and the fix in one line.'],['Time every practice set','Aim for 90 seconds per question before reviewing solutions.']];
+
+  var ICON={
+    user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v9H5v-9M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+    star:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+    moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+    search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',plus:'<path d="M12 5v14M5 12h14"/>',send:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',chat:'<path d="M21 11.5a8.4 8.4 0 0 1-12.6 7.3L3 20l1.3-4.9A8.4 8.4 0 1 1 21 11.5z"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',home:'<path d="m3 11 9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+    out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'
+  };
+  function ic(n){return '<span class="ico"><svg viewBox="0 0 24 24">'+ICON[n]+'</svg></span>'}
+  var CHEV='<svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';
+
+  /* ---------- state ---------- */
+  var storeOk=true;try{localStorage.setItem('sp_probe','1');localStorage.removeItem('sp_probe')}catch(e){storeOk=false}
+  var users={}, session=null;
+  var ui={page:'batches',q:'',tab:'all',addOpen:false,open:null,mode:'login',err:'',qi:0,picked:null,score:0,done:false,toast:'',step:'form',pend:null,otp:'',other:false,loading:true,busy:false,rf:'',em:'',pw:'',am:'login',ph:'',pstep:'phone',pvid:'',pcode:'',pname:'',pconf:null};
+  /* ---------- VIDEOS + ADMIN ---------- */
+  firebase.initializeApp({apiKey:"AIzaSyDbteHG99sTbL1SBwJ2vbHZRGY3aOXdqOY",authDomain:"studypanda-6822e.firebaseapp.com",databaseURL:"https://studypanda-6822e-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"studypanda-6822e",storageBucket:"studypanda-6822e.firebasestorage.app",messagingSenderId:"401672954166",appId:"1:401672954166:web:a677c17af3a81f6ef35397"});
+  var auth=firebase.auth(),db=firebase.database(),subRec=null;
+  function rd(p){return db.ref(p).once('value').then(function(x){return x.val()})}
+  var vids=get('sp_vids',[]);
+  var SET=get('sp_set',{price:0,plan:'StudyPanda Access',valid:'',upi:'',payee:'StudyPanda',link:''});
+  var notifs=get('sp_notifs',[]),nlast=get('sp_nlast',null);
+  if(nlast===null){nlast=Date.now();set('sp_nlast',nlast)}
+  function sysN(n){try{if(window.Notification&&Notification.permission==='granted')new Notification(n.t,{body:n.m,icon:'logo-192.png'})}catch(e){}}
+  function ln(){if(!session)return;rd('/notifications').then(function(d){
+    var L=d?(Array.isArray(d)?d:Object.values(d)).filter(Boolean).sort(function(a,b){return b.ts-a.ts}):[];
+    var ch=JSON.stringify(L)!==JSON.stringify(notifs);notifs=L;set('sp_notifs',L);
+    var fresh=L.filter(function(n){return n.ts>nlast});
+    if(fresh.length){nlast=L[0].ts;set('sp_nlast',nlast);ui.nb=fresh[0];fresh.slice(0,3).forEach(sysN)}
+    if(ch||fresh.length)render()}).catch(function(){})}
+  function nbBanner(){var n=ui.nb;return '<div role="alert" style="position:fixed;z-index:40;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px));max-width:560px;margin:0 auto"><div class="card" style="box-shadow:0 10px 30px rgba(0,0,0,.3);gap:6px"><div class="row"><b>🔔 '+esc(n.t)+'</b><button class="ib" data-a="nbclose" aria-label="Close">✕</button></div><span style="font-size:14px">'+esc(n.m)+'</span>'+(n.u?'<a class="btn small" style="display:inline-block;align-self:flex-start" href="'+esc(n.u)+'" target="_blank" rel="noopener">Open</a>':'')+'</div></div>'}
+  function notifCard(){
+    var can=window.Notification&&Notification.permission==='default';
+    if(!notifs.length&&!can)return '';
+    return '<div class="card"><div class="row"><h3 style="font-size:17px">🔔 Notifications</h3>'+(can?'<button class="btn small" data-a="nenable">Turn on alerts</button>':'')+'</div>'+notifs.slice(0,3).map(function(n){return '<div style="border-top:1px solid var(--line);padding-top:8px"><b>'+esc(n.t)+'</b><div class="muted">'+esc(n.m)+'</div>'+(n.u?'<a href="'+esc(n.u)+'" target="_blank" rel="noopener" style="font-size:13px">Open link</a>':'')+'</div>'}).join('')+'</div>'}
+  function tgl(){return SET.tg||'https://t.me/+A1WBqunmhZcxZDll'}
+  function today(){return new Date().toDateString()}
+  function tgModal(){return '<div style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:30;display:grid;place-items:center;padding:20px" role="dialog" aria-modal="true" aria-label="Join Telegram"><div class="card" style="max-width:380px;width:100%;text-align:center;gap:12px"><div style="font-size:42px">✈️</div><h2 style="font-size:22px">Join our Telegram channel</h2><p class="muted" style="margin:0">Get the latest batches, updates and study material first on Telegram.</p><a class="btn" data-a="tgjoin" href="'+esc(tgl())+'" target="_blank" rel="noopener">Join Telegram</a><button class="btn ghost" data-a="tgclose">Maybe later</button></div></div>'}
+  function ls(){if(session)rd('/settings').then(function(d){if(d){SET=d;set('sp_set',d);render()}checkApk(false)}).catch(function(){})}
+  var bRecs={};
+  function mySub(){return subRec}
+  function subOk(){var s=mySub();return !(+SET.price>0)||!!(s&&s.status==='approved')}
+  function payBatch(){return batches.filter(function(b){return b.id===ui.paybid})[0]||null}
+  function batchOk(b){
+    if(!b)return subOk();
+    if(b.access==='free')return true;
+    if(b.access==='paid'){if(!(+b.price>0))return subOk();return !!(bRecs[b.id]&&bRecs[b.id].status==='approved')||!!(subRec&&subRec.status==='approved')}
+    return subOk()}
+  function pullSub(){if(!session)return;
+    Promise.all([rd('/subs/'+session).catch(function(){return null}),rd('/bsubs/'+session).catch(function(){return null})]).then(function(r){
+      subRec=r[0]||null;bRecs=r[1]||{};
+      if(ui.pay&&batchOk(payBatch())){if(ui.pay==='__open'){ui.bid=ui.paybid;ui.sub=null;ui.annAll=false;ui.open=null;ui.page='physics';ui.pay=null}else{ui.vid=ui.pay;ui.pay=null}}render()})}
+  function payPage(){
+    var u=me(),bt0=payBatch(),per=!!(bt0&&bt0.access==='paid'&&+bt0.price>0),
+      I=per?{p:+bt0.price,plan:bt0.plan||bt0.t,valid:bt0.valid,upi:bt0.upi||SET.upi,payee:bt0.payee||SET.payee,link:bt0.link||SET.link,rec:bRecs[bt0.id]}:{p:+SET.price,plan:SET.plan,valid:SET.valid,upi:SET.upi,payee:SET.payee,link:SET.link,rec:mySub()},
+      sb=I.rec,st=sb?sb.status:'';
+    var upi=I.upi?'upi://pay?pa='+encodeURIComponent(I.upi)+'&pn='+encodeURIComponent(I.payee||'StudyPanda')+'&am='+I.p+'&cu=INR&tn='+encodeURIComponent('StudyPanda '+u.name):'';
+    var h='<button class="back" data-a="payclose">← Back</button><div class="hero"><span class="muted">Subscription required'+(per?' for '+esc(bt0.t):'')+'</span><h2>'+esc(I.plan||'Access')+'</h2><h2 style="font-size:36px">₹'+I.p+'</h2>'+(I.valid?'<span class="muted">'+esc(I.valid)+'</span>':'')+'</div>';
+    if(st==='pending')return h+'<div class="card"><b>Payment under verification</b><span class="muted">UTR: '+esc(sb.utr)+'. It unlocks as soon as the admin approves it.</span><button class="btn" data-a="refreshsub">Check status</button></div>';
+    if(st==='rejected')h+='<div class="card" style="background:var(--warn-soft);border-color:transparent"><b>Payment could not be verified</b><span class="muted" style="color:var(--fg)">Please submit again with the correct UTR.</span></div>';
+    return h+'<div class="card"><h3 style="font-size:17px">Pay ₹'+I.p+'</h3>'+(upi?'<a class="btn" href="'+esc(upi)+'">Pay with UPI app</a><div class="muted">UPI ID: <b>'+esc(I.upi)+'</b></div>':'')+(I.link?'<a class="btn ghost" href="'+esc(I.link)+'" target="_blank" rel="noopener">Pay via payment link</a>':'')+(!upi&&!I.link?'<span class="muted">Payment details are not set yet.</span>':'')+'</div>'+
+      (ui.pay==='__open'&&bt0&&itemsOf(bt0).some(function(i){return i.free})?'<button class="btn ghost" data-a="preview">Browse free preview</button>':'')+'<form id="payf" class="card"><h3 style="font-size:17px">Enter UTR after payment</h3><div class="field"><label for="utr">UTR / Transaction ID</label><input id="utr" minlength="8" maxlength="30" required placeholder="12-digit UTR"></div><button class="btn" type="submit">I have paid</button></form>'}
+  function lv(){if(session)rd('/videos').then(function(d){vids=d?(Array.isArray(d)?d:Object.values(d)).filter(Boolean):[];set('sp_vids',vids);render()}).catch(function(){})}
+  function embed(u){var m;u=u.trim();
+    if(m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([\w-]{11})/))return{k:'f',s:'https://www.youtube.com/embed/'+m[1]+'?rel=0&playsinline=1',th:'https://img.youtube.com/vi/'+m[1]+'/hqdefault.jpg'};
+    if(m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/))return{k:'f',s:'https://drive.google.com/file/d/'+m[1]+'/preview'};
+    if(m=u.match(/vimeo\.com\/(\d+)/))return{k:'f',s:'https://player.vimeo.com/video/'+m[1]};
+    if(/\.(mp4|webm|ogg)(\?|$)/i.test(u))return{k:'v',s:u};
+    return{k:'f',s:u}}
+  function thumbOf(v){return v.th||embed(v.u).th||''}
+  function vthumb(v){var t=thumbOf(v);return '<div class="vth">'+(t?'<img src="'+esc(t)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'')+'<i>'+((!v.free&&!subOk())?'🔒':'▶')+'</i></div>'}
+  var SRC={pw:'Physics Wallah',nt:'Next Topper',kgs:'KGS'};
+  function vlist(){
+    var q=ui.q.toLowerCase(),L=vids.filter(function(v){return (ui.tab==='all'||v.src===ui.tab)&&ui.tab!=='fav'&&(v.t+' '+(v.d||'')).toLowerCase().indexOf(q)>=0});
+    if(!L.length)return '';
+    return '<h3 style="font-size:17px;margin-top:4px">Video lectures</h3>'+L.map(function(v){
+      return '<button class="card" data-a="play" data-k="'+esc(v.id)+'" style="text-align:left;padding:0;overflow:hidden;gap:0">'+vthumb(v)+'<div style="padding:12px 14px">'+(SRC[v.src]?'<span class="chip">'+SRC[v.src]+'</span> ':'')+'<b style="display:block;margin-top:6px">'+esc(v.t)+'</b><div class="muted" style="margin-top:2px">'+esc(v.d||'')+'</div></div></button>'}).join('')}
+  function player(){
+    var v=findV(ui.vid);if(!v){ui.vid=null;return ''}
+    var e=embed(v.u);
+    return '<button class="back" data-a="vclose">← Back</button>'+
+      (e.k==='v'?'<video class="vp" src="'+esc(e.s)+'" controls playsinline poster="'+esc(thumbOf(v))+'"></video>':
+      '<iframe class="vp" src="'+esc(e.s)+'" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>')+
+      '<div class="card"><h2 style="font-size:20px">'+esc(v.t)+'</h2><p class="muted" style="margin:0;white-space:pre-wrap;font-size:14px">'+esc(v.d||'No description.')+'</p></div>'+
+      '<a class="btn ghost" href="'+esc(v.u)+'" target="_blank" rel="noopener">Open in Chrome / YouTube app</a>'}
+
+  var deviceId=get('sp_device',null);if(!deviceId){deviceId='dev'+Math.random().toString(36).slice(2,10);set('sp_device',deviceId)}
+  var _pl={};
+  function plug(n){try{var C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform())return null;if(_pl[n])return _pl[n];var P=(C.Plugins&&C.Plugins[n])||(C.registerPlugin?C.registerPlugin(n):null);_pl[n]=P;return P}catch(e){return null}}
+  function openExt(u){var w=null;try{w=window.open(u,'_blank')}catch(e){}if(!w)location.href=u}
+  /* stable id on Android (survives app data clear / address change); falls back to the saved id */
+  var devReady=Promise.resolve();
+  try{var DV=plug('Device');if(DV&&DV.getId){
+    devReady=Promise.race([DV.getId().then(function(r){if(r&&r.identifier){deviceId='and'+r.identifier;set('sp_device',deviceId)}}),new Promise(function(res){setTimeout(res,3000)})]).catch(function(){})}}catch(e){}
+      function me(){return session?users[session]:null}
+  function save(){var u=session&&users[session];if(!u)return;var o=JSON.parse(JSON.stringify(u));delete o.refs;db.ref('users/'+session).set(o).catch(function(){})}
+  function claimCode(name,uid,n){var c=makeCode(name);return db.ref('codes/'+c).transaction(function(cur){return cur===null?uid:undefined}).then(function(r){if(r.committed)return c;if(n>6)throw new Error('code');return claimCode(name,uid,n+1)})}
+  function newProfile(user){
+    var p={name:user.displayName||ui.pname||'Student',email:user.email||user.phoneNumber||'',plan:'free',by:'',done:{},tests:{},fav:{},hist:[],ts:Date.now()};
+    return claimCode(p.name,user.uid,0).then(function(code){p.code=code;var rf=ui.rf;if(!rf)return p;
+      return rd('codes/'+rf).then(function(h){if(h&&h!==user.uid){p.by=rf;return db.ref('referrals/'+rf+'/'+user.uid).set(true).then(function(){return p},function(){p.by='';return p})}return p})})}
+  function loadRefs(){var u=me();if(!u||!u.code)return;rd('referrals/'+u.code).then(function(d){u.refs=d?Object.keys(d).length:0;render()}).catch(function(){})}
+  function loadAll(){ln();lv();lb();ls();pullSub();loadRefs()}
+  function gsign(){
+    ui.busy=true;ui.err='';render();var p,N=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform();
+    if(N)p=Capacitor.Plugins.FirebaseAuthentication.signInWithGoogle({skipNativeAuth:true}).then(function(r){return auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(r.credential.idToken))});
+    else p=auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+    p.catch(function(e){ui.busy=false;var c=e&&(e.code||e.message)||'';ui.err=/cancel|closed/i.test(c)?'':'Sign-in failed: '+c;render()})}
+
+
+  function emsg(e){var c=e&&(e.code||e.message)||'';
+    return /invalid-email/i.test(c)?'Invalid email address.':/user-not-found|wrong-password|invalid-credential/i.test(c)?'Incorrect email or password.':/email-already/i.test(c)?'This email is already registered. Please log in.':/weak-password/i.test(c)?'Password must be at least 6 characters.':/too-many/i.test(c)?'Too many attempts. Please try again later.':/network/i.test(c)?'Please check your internet connection.':/operation-not-allowed/i.test(c)?'Email/Password login is not enabled.':'Error: '+c}
+  function emailGo(){
+    var em=(ui.em||'').trim(),pw=ui.pw||'';
+    if(!em||!pw){ui.err='Enter your email and password.';return render()}
+    if(ui.am==='signup'&&pw.length<6){ui.err='Password must be at least 6 characters.';return render()}
+    ui.busy=true;ui.err='';render();
+    var p=ui.am==='signup'?auth.createUserWithEmailAndPassword(em,pw):auth.signInWithEmailAndPassword(em,pw);
+    p.catch(function(e){ui.busy=false;ui.err=emsg(e);render()})}
+  function forgotPw(){
+    var em=(ui.em||'').trim();if(!em){ui.err='Enter your email first, then tap Forgot password.';return render()}
+    ui.busy=true;ui.err='';render();
+    auth.sendPasswordResetEmail(em).then(function(){ui.busy=false;ui.err='';render();toast('Password reset link sent to your email')}).catch(function(e){ui.busy=false;ui.err=emsg(e);render()})}
+  function isNative(){return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}
+  var phoneLis=false;
+  function pfail(e){ui.busy=false;var c=e&&(e.code||e.message)||'';
+    ui.err=/invalid-phone/i.test(c)?'Invalid mobile number.':/too-many|quota/i.test(c)?'Too many attempts. Please try again later.':/invalid-verification|invalid-code|expired/i.test(c)?'Incorrect or expired OTP.':/cancel|closed/i.test(c)?'':'Error: '+c;render()}
+  function sendOtp(){
+    var raw=(ui.ph||'').replace(/\D/g,'');if(raw.length===12&&raw.indexOf('91')===0)raw=raw.slice(2);
+    if(raw.length!==10){ui.err='Enter a 10-digit mobile number.';return render()}
+    var num='+91'+raw;ui.err='';
+    if(isNative()){
+      var FA=Capacitor.Plugins.FirebaseAuthentication;
+      if(!phoneLis){phoneLis=true;
+        FA.addListener('phoneCodeSent',function(ev){ui.pvid=ev.verificationId;ui.pstep='otp';ui.busy=false;ui.pconf=null;render();if(ui.pcode)verifyOtp()});
+        FA.addListener('phoneVerificationFailed',function(ev){pfail(ev)});
+        FA.addListener('phoneVerificationCompleted',function(ev){if(ev&&ev.verificationCode){ui.pcode=ev.verificationCode;if(ui.pvid)verifyOtp()}})}
+      ui.busy=true;render();
+      FA.signInWithPhoneNumber({phoneNumber:num,skipNativeAuth:true}).catch(pfail)
+    }else{
+      var ver;try{ver=new firebase.auth.RecaptchaVerifier('rcap',{size:'invisible'})}catch(x){return pfail(x)}
+      ui.busy=true;render();
+      auth.signInWithPhoneNumber(num,ver).then(function(r){ui.pconf=r;ui.pstep='otp';ui.busy=false;render()}).catch(pfail)}}
+  function verifyOtp(){
+    var code=(ui.pcode||'').replace(/\D/g,'');if(code.length<6){ui.err='Enter the 6-digit OTP.';return render()}
+    ui.busy=true;ui.err='';render();
+    var p=ui.pconf?ui.pconf.confirm(code):auth.signInWithCredential(firebase.auth.PhoneAuthProvider.credential(ui.pvid,code));
+    p.catch(pfail)}
+  function loadUser(user,n){
+    rd('users/'+user.uid).then(function(p){
+      if(p&&p.device&&p.device!==deviceId){ui.err='This account is logged in on another phone. Log out there, or ask the admin to reset your device.';ui.loading=false;ui.busy=false;auth.signOut();return null}
+      return p||newProfile(user)}).then(function(p){
+      if(!p)return;p.done=p.done||{};p.tests=p.tests||{};p.fav=p.fav||{};p.hist=p.hist||[];p.device=deviceId;
+      users[user.uid]=p;session=user.uid;ui.err='';ui.loading=false;ui.busy=false;save();render();loadAll()
+    }).catch(function(e){
+      if(n<3){setTimeout(function(){if(auth.currentUser)loadUser(user,n+1)},1500*(n+1));return}
+      /* do NOT sign out: user stays logged in, no need to type email/password again */
+      ui.err='Could not load your account. Reason: '+String((e&&(e.code||e.message))||'unknown').slice(0,120);ui.loading=false;ui.busy=false;render()})}
+  auth.onAuthStateChanged(function(user){
+    if(!user){session=null;ui.pstep='phone';ui.pcode='';ui.pvid='';ui.pconf=null;ui.loading=false;ui.busy=false;return render()}
+    devReady.then(function(){loadUser(user,0)})});
+  function toast(m){ui.toast=m;render();setTimeout(function(){ui.toast='';render()},1800)}
+  function makeCode(name){var b=name.replace(/[^a-z]/gi,'').toUpperCase().slice(0,4)||'STDY';return b+Math.floor(100+Math.random()*900)}
+
+  /* ---------- auth ---------- */
+  function loadView(){return '<div class="shell"><main class="authwrap" style="align-items:center"><img class="logo big" src="logo-192.png" alt=""><span class="muted">Loading...</span></main></div>'}
+  function authView(){
+    var su=ui.am==='signup',pwT=ui.showpw?'text':'password';
+    return '<div class="shell"><main class="authwrap"><div class="au">'+
+      '<div class="top"><img class="logo big" src="logo-192.png" alt=""><div class="brand">Study<i>Panda</i></div><p class="tag">Video lectures, toppers’ strategy &amp; community</p></div>'+
+      (storeOk?'':'<div class="card" style="background:var(--warn-soft);border-color:transparent"><b>Storage is blocked</b><span class="muted" style="color:var(--fg)">Open the app in Chrome, or turn on DOM storage in your WebView.</span></div>')+
+      '<div class="box">'+
+      '<div class="tabs"><button class="'+(!su?'on':'')+'" data-a="amode" data-k="login">Login</button><button class="'+(su?'on':'')+'" data-a="amode" data-k="signup">Sign up</button></div>'+
+      (su?'<div class="field"><label for="pn">Your name</label><input id="pn" value="'+esc(ui.pname)+'" autocomplete="name" placeholder="Name"></div>':'')+
+      '<div class="field"><label for="em">Email</label><input id="em" type="email" value="'+esc(ui.em)+'" autocomplete="email" inputmode="email" placeholder="you@example.com"></div>'+
+      '<div class="field"><label for="pw">Password</label><div class="pwrap"><input id="pw" type="'+pwT+'" value="'+esc(ui.pw)+'" autocomplete="'+(su?'new-password':'current-password')+'" placeholder="Min 6 characters"><button class="eye" data-a="togpw" type="button">'+(ui.showpw?'Hide':'Show')+'</button></div></div>'+
+      (su?'<div class="field"><label for="rf">Referral code (optional)</label><input id="rf" style="text-transform:uppercase" value="'+esc(ui.rf||'')+'" autocomplete="off"></div>':'')+
+      '<div class="err" role="alert">'+esc(ui.err)+'</div>'+
+      '<button class="btn" data-a="emailgo"'+(ui.busy?' disabled':'')+'>'+(ui.busy?'Please wait...':(su?'Create account':'Login'))+'</button>'+
+      (!su?'<button class="lnk" data-a="forgot">Forgot password?</button>':'')+
+      '</div></div></main></div>';
+  }
+
+
+  /* ---------- batches (home) ---------- */
+  var batches=get('sp_batches',[]);
+  function lb(){if(session)rd('/batches').then(function(d){batches=d?(Array.isArray(d)?d:Object.values(d)).filter(Boolean):[];set('sp_batches',batches);render()}).catch(function(){})}
+  function allBatches(){return batches}
+  function ib(a,k,i,l,on){return '<button class="ib'+(on?' on':'')+'" data-a="'+a+'" data-k="'+(k||'')+'" aria-label="'+l+'"><svg viewBox="0 0 24 24">'+ICON[i]+'</svg></button>'}
+  function hdr(){return ib('hsearch','','search','Search')+ib('hist','','hist','History')}
+  function batchList(){
+    var u=me(),fav=u.fav||{},q=ui.q.toLowerCase();
+    var r=allBatches().filter(function(b){return (ui.tab==='all'||(ui.tab==='fav'?fav[b.id]:b.src===ui.tab))&&(b.t+' '+b.s+' '+b.tags.join(' ')).toLowerCase().indexOf(q)>=0});
+    if(!r.length)return '<div class="card muted">'+(ui.tab==='fav'&&!q?'No favourite batches yet. Tap the heart on a batch.':(!q&&ui.tab!=='all'?'No batches in this section yet.':(allBatches().length?'No batches match your search.':'No batches added yet.')))+'</div>';
+    return r.map(function(b){
+      return '<div class="card">'+(b.img?'<img class="bimg" src="'+esc(b.img)+'" alt="" loading="lazy">':'')+'<div class="row"><div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">'+b.tags.map(function(t,i){return '<span class="chip'+(i?' good':'')+'">'+esc(t)+'</span>'}).join('')+(b.access==='free'?'<span class="chip good">Free</span>':(b.access==='paid'?(+b.price>0?'<span class="chip warn">₹'+(+b.price)+(b.valid?' · '+esc(b.valid):'')+'</span>':'<span class="chip good">Free</span>'):''))+'</div>'+ib('fav',b.id,'heart','Favorite',fav[b.id])+'</div>'+
+        '<h3 style="font-size:17px">'+esc(b.t)+'</h3><span class="muted">'+esc(b.s)+'</span>'+
+        '<div class="when"><span class="muted"><svg viewBox="0 0 24 24">'+ICON.cal+'</svg>'+esc(b.d)+'</span><span class="row" style="gap:8px">'+(b.tg?'<a class="btn ghost small" style="display:inline-block" href="'+esc(b.tg)+'" target="_blank" rel="noopener">Telegram</a>':'')+'<button class="btn small" data-a="study" data-k="'+b.id+'">'+(batchOk(b)?'Study →':'🔒 Unlock')+'</button></span></div></div>';
+    }).join('');
+  }
+  function batchesPage(){if(ui.vid)return player();if(ui.pay)return payPage();return batchesPage0()}
+  function batchesPage0(){
+    var add=ui.addOpen?'<form id="addf" class="card"><h3 style="font-size:17px">Add a batch</h3>'+
+      '<div class="field"><label for="nm">Batch name</label><input id="nm" name="nm" required></div>'+
+      '<div class="field"><label for="sb">Subtitle</label><input id="sb" name="sb"></div>'+
+      '<div class="row"><div class="field" style="flex:1"><label for="tg">Tag</label><input id="tg" name="tg" placeholder="e.g. JEE"></div><div class="field" style="flex:1"><label for="dt">Date</label><input id="dt" name="dt" placeholder="20 Jul 2027"></div></div>'+
+      '<button class="btn" type="submit">Add batch</button></form>':'';
+    return '<div class="card"><div class="qgrid"><button class="qb on" data-a="page" data-k="batches"><svg viewBox="0 0 24 24">'+ICON.home+'</svg>Home</button>'+
+      '<a class="qb" href="'+esc(tgl())+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24">'+ICON.send+'</svg>Join Telegram</a></div></div>'+
+      notifCard()+'<input id="sq" placeholder="Search batches by name, class..." value="'+esc(ui.q)+'" aria-label="Search batches">'+
+      '<div class="seg tabs">'+[['all','All Batches'],['pw','Physics Wallah'],['nt','Next Topper'],['kgs','KGS'],['fav','Favorite Batches']].map(function(x){return '<button data-a="tab" data-k="'+x[0]+'" aria-pressed="'+(ui.tab===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>'+
+      '<div id="bl" style="display:flex;flex-direction:column;gap:14px">'+batchList()+vlist()+'</div>';
+  }
+  function historyPage(){
+    var u=me(),all=allBatches(),h=(u.hist||[]).map(function(id){return all.filter(function(b){return b.id===id})[0]}).filter(Boolean);
+    return '<button class="back" data-a="page" data-k="batches">← Batches</button><div class="row"><h2 style="font-size:22px">History</h2>'+(h.length?'<button class="btn ghost small" data-a="clrhist">Clear</button>':'')+'</div>'+
+      (h.length?'<div class="card menu">'+h.map(function(b){return '<button class="item" data-a="study" data-k="'+b.id+'"><span class="t"><b>'+esc(b.t)+'</b><span class="muted">'+esc(b.s)+'</span></span>'+CHEV+'</button>'}).join('')+'</div>':'<div class="card muted">Batches you open with Let’s Study show up here.</div>');
+  }
+
+  /* ---------- section pages ---------- */
+  var TL={lec:'Lecture',note:'Notes',dpp:'DPP',link:'Link'};
+  var MON3=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function dstr(ts){var d=new Date(ts);return d.getDate()+' '+MON3[d.getMonth()]+' '+d.getFullYear()}
+  function arr(x){return x?(Array.isArray(x)?x:Object.values(x)).filter(Boolean):[]}
+  function curBatch(){return batches.filter(function(b){return b.id===ui.bid})[0]}
+  function subsOf(b){if(!b)return [];if(b.sub)return arr(b.sub);if(b.ch)return [{id:'_',t:'Chapters',ch:b.ch,leg:1}];return []}
+  function chOf(b){var r=[];subsOf(b).forEach(function(s){arr(s.ch).forEach(function(c){r.push(c)})});return r}
+  function itemsOf(b){var r=[];chOf(b).forEach(function(c){arr(c.items).forEach(function(i){r.push(i)})});return r}
+  function itemsOfSub(s){var r=[];arr(s.ch).forEach(function(c){arr(c.items).forEach(function(i){r.push(i)})});return r}
+  function findItem(id){var b=curBatch(),r=itemsOf(b).filter(function(i){return i.id===id})[0];if(r)return r;for(var x=0;x<batches.length;x++){r=itemsOf(batches[x]).filter(function(i){return i.id===id})[0];if(r)return r}return null}
+  function findV(id){return vids.filter(function(x){return x.id===id})[0]||findItem(id)}
+  function pctOf(items){var d=me().done||{};if(!items.length)return 0;return Math.round(100*items.filter(function(i){return d[i.id]}).length/items.length)}
+  function pct(c){return pctOf(arr(c.items))}
+  function batchFree(b){return !!(b&&b.access==='free')}
+  function itemRow(it,u){var on=u.done&&u.done[it.id],lock=(!it.free&&!batchOk(curBatch()));
+    return '<div class="irow"><button class="idot'+(on?' on':'')+'" data-a="idone" data-k="'+esc(it.id)+'" aria-label="Mark done">'+(on?'✓':'')+'</button><button class="imain" data-a="item" data-k="'+esc(it.id)+'"><span><span class="chip">'+TL[it.k||'lec']+'</span>'+(lock?' 🔒':'')+'</span><b>'+esc(it.t)+'</b>'+(it.d?'<span class="muted">'+esc(it.d)+'</span>':'')+'</button></div>'}
+  function annHtml(b){
+    var L=arr(b.ann).slice().sort(function(a,c){return (c.pin?1:0)-(a.pin?1:0)||(c.ts||0)-(a.ts||0)});
+    if(!L.length)return '';
+    var show=ui.annAll?L:L.slice(0,2);
+    return '<h3 style="font-size:17px;margin-top:4px">📢 Notices &amp; announcements</h3>'+show.map(function(x){
+      var nt=x.k==='notice';
+      return '<div class="card" style="'+(nt?'border-color:var(--accent)':'')+'"><div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><span class="chip'+(nt?' warn':' good')+'">'+(nt?'Notice':'Announcement')+'</span>'+(x.pin?'<span class="chip">📌 Pinned</span>':'')+'<span class="muted" style="font-size:12px">'+(x.ts?dstr(x.ts):'')+'</span></div><b>'+esc(x.t)+'</b>'+(x.m?'<div style="white-space:pre-wrap;color:var(--muted)">'+esc(x.m)+'</div>':'')+(/^https?:\/\//i.test(x.u||'')?'<a class="btn ghost small" style="align-self:flex-start" href="'+esc(x.u)+'" target="_blank" rel="noopener">Open link</a>':'')+'</div>'}).join('')+
+      (L.length>2?'<button class="btn ghost small" data-a="annall" style="align-self:flex-start">'+(ui.annAll?'Show less':'Show all ('+L.length+')')+'</button>':'')}
+  function chapterCards(s){var chs=arr(s.ch);
+    return chs.length?chs.map(function(c){var n=arr(c.items).length;return '<button class="card" data-a="open" data-k="'+esc(c.id)+'" style="text-align:left"><div class="row"><h3 style="font-size:17px">'+esc(c.t)+'</h3><span class="chip">'+pct(c)+'%</span></div><div class="bar"><span style="width:'+pct(c)+'%"></span></div><span class="muted">'+n+(n===1?' item':' items')+'</span></button>'}).join(''):'<div class="card muted">No chapters added yet.</div>'}
+  function physics(){if(ui.vid)return player();if(ui.pay)return payPage();return physics0()}
+  function physics0(){
+    var u=me(),b=curBatch();
+    if(!b)return '<div class="card" style="text-align:center"><p class="muted" style="margin:0">Pick a batch from Home to start studying.</p><button class="btn" data-a="page" data-k="batches">Go to Home</button></div>';
+    var subs=subsOf(b),leg=subs.length===1&&subs[0].leg,all=itemsOf(b),done=all.filter(function(i){return u.done&&u.done[i.id]}).length,p=all.length?Math.round(100*done/all.length):0;
+    var s=leg?subs[0]:(ui.sub?subs.filter(function(x){return x.id===ui.sub})[0]:null);
+    var c=s&&ui.open?arr(s.ch).filter(function(x){return x.id===ui.open})[0]:null;
+    if(c){
+      return '<button class="back" data-a="closech">← '+(s.leg?'All chapters':esc(s.t))+'</button><div class="card"><h2 style="font-size:22px">'+esc(c.t)+'</h2><div class="bar"><span style="width:'+pct(c)+'%"></span></div><div class="muted">'+pct(c)+'% complete. Tap the circle to mark an item done.</div>'+
+        (arr(c.items).length?arr(c.items).map(function(i){return itemRow(i,u)}).join(''):'<div class="muted" style="padding:10px 0">Nothing added in this chapter yet.</div>')+'</div>';
+    }
+    if(s&&!leg){
+      var sp=pctOf(itemsOfSub(s));
+      return '<button class="back" data-a="closesub">← All subjects</button><div class="hero"><span class="muted">'+esc(b.t)+'</span><h2>'+esc(s.t)+'</h2><div class="bar"><span style="width:'+sp+'%"></span></div><span class="muted">'+sp+'% covered</span></div><h3 style="font-size:17px;margin-top:4px">Chapters</h3>'+chapterCards(s);
+    }
+    var top='<button class="back" data-a="page" data-k="batches">← All batches</button><div class="hero"><span class="muted">'+esc(b.t)+'</span><h2>'+(all.length?done+' of '+all.length+' items done':'Content coming soon')+'</h2>'+(all.length?'<div class="bar"><span style="width:'+p+'%"></span></div><span class="muted">'+p+'% covered</span>':'<span class="muted">Subjects, chapters, lectures and notes will appear here.</span>')+'</div>'+annHtml(b);
+    if(leg)return top+'<h3 style="font-size:17px;margin-top:4px">Chapters</h3>'+chapterCards(s);
+    return top+(subs.length?'<h3 style="font-size:17px;margin-top:4px">Subjects</h3>'+subs.map(function(x){var chs=arr(x.ch),n=itemsOfSub(x).length,sp=pctOf(itemsOfSub(x));return '<button class="card" data-a="subopen" data-k="'+esc(x.id)+'" style="text-align:left"><div class="row"><h3 style="font-size:18px">'+esc(x.t)+'</h3><span class="chip">'+sp+'%</span></div><div class="bar"><span style="width:'+sp+'%"></span></div><span class="muted">'+chs.length+(chs.length===1?' chapter · ':' chapters · ')+n+(n===1?' item':' items')+'</span></button>'}).join(''):'<div class="card muted">No subjects added to this batch yet.</div>');
+  }
+  function toppers(){
+    var u=me(),q=quiz[ui.qi],att=Object.keys(u.tests||{}).length;
+    var h='<div class="hero"><span class="muted">Toppers Zone</span><h2>Practise like a topper</h2><span class="muted">Daily challenge, mock tests and strategy in one place.</span></div>'+
+      '<div class="stats"><div class="stat"><b>'+quiz.length+'</b><span>Daily questions</span></div><div class="stat"><b>'+att+'/'+tests.length+'</b><span>Tests attempted</span></div><div class="stat"><b>'+tips.length+'</b><span>Strategy tips</span></div></div>';
+    h+='<div class="card"><div class="row"><h3 style="font-size:17px">Daily challenge</h3><span class="chip">'+(ui.done?'Done':(ui.qi+1)+' of '+quiz.length)+'</span></div>';
+    if(ui.done){h+='<p style="margin:0">You scored <b>'+ui.score+' / '+quiz.length+'</b>.</p><button class="btn small" data-a="retry" style="align-self:flex-start">Try again</button>'}
+    else{h+='<p style="margin:0">'+q.q+'</p>'+q.o.map(function(o,i){var c='opt';if(ui.picked!==null){if(i===q.a)c+=' right';else if(i===ui.picked)c+=' wrong'}return '<button class="'+c+'" data-a="pick" data-k="'+i+'"'+(ui.picked!==null?' disabled':'')+'>'+o+'</button>'}).join('')+(ui.picked!==null?'<button class="btn small" data-a="next" style="align-self:flex-end">Next</button>':'')}
+    h+='</div><div class="card"><h3 style="font-size:17px">Mock tests</h3>'+tests.map(function(t,i){var d=u.tests&&u.tests[i];return '<div class="row" style="padding:9px 0;border-top:1px solid var(--line)"><span>'+t+'</span><button class="btn small '+(d?'ghost':'')+'" data-a="test" data-k="'+i+'">'+(d?'Attempted':'Start')+'</button></div>'}).join('')+'</div>';
+    h+='<div class="card"><h3 style="font-size:17px">Topper strategy</h3>'+tips.map(function(t){return '<div style="padding:9px 0;border-top:1px solid var(--line)"><b>'+t[0]+'</b><div class="muted">'+t[1]+'</div></div>'}).join('')+'</div>';
+    return h;
+  }
+
+  /* ---------- account pages (each on its own screen) ---------- */
+  function back(){return '<button class="back" data-a="page" data-k="account">← Account</button>'}
+  function account(){
+    var u=me(),done=Object.keys(u.done||{}).length,att=Object.keys(u.tests||{}).length;
+    function item(k,i,t,s){return '<button class="item" data-a="page" data-k="'+k+'">'+ic(i)+'<span class="t"><b>'+t+'</b><span class="muted">'+s+'</span></span>'+CHEV+'</button>'}
+    return '<div class="hero"><div class="row" style="justify-content:flex-start;gap:14px"><span class="avatar" style="display:grid;place-items:center;background:rgba(255,255,255,.25);color:inherit;font-size:20px;width:56px;height:56px">'+esc(u.name.charAt(0).toUpperCase())+'</span><div style="min-width:0"><h2 style="font-size:21px">'+esc(u.name)+'</h2><span class="muted" style="word-break:break-all">'+esc(u.email)+'</span></div></div></div>'+
+      '<div class="stats"><div class="stat"><b>'+done+'</b><span>Lectures done</span></div><div class="stat"><b>'+att+'</b><span>Tests attempted</span></div><div class="stat"><b>'+(u.refs||0)+'</b><span>Friends joined</span></div></div>'+
+      '<div class="card menu">'+
+        item('profile','user','Profile','Name, email and plan')+
+        item('refer','gift','Refer and earn','Code '+esc(u.code))+
+        item('look','moon','Appearance','Light, dark or system')+
+      '</div><button class="btn ghost" data-a="chkupd">Check for update</button><p class="muted" style="text-align:center;margin:0">Version: '+buildLabel()+(ui.apkb?' · app build '+ui.apkb:'')+'</p><button class="btn ghost" data-a="logout">Log out</button>';
+  }
+  function profilePage(){
+    var u=me();
+    return back()+'<h2 style="font-size:22px">Profile</h2><div class="card">'+
+      '<div class="row"><span class="muted">Name</span><b>'+esc(u.name)+'</b></div>'+
+      '<div class="row" style="border-top:1px solid var(--line);padding-top:10px"><span class="muted">Email</span><b style="word-break:break-all;text-align:right">'+esc(u.email)+'</b></div>'+
+      '<div class="row" style="border-top:1px solid var(--line);padding-top:10px"><span class="muted">Plan</span><span class="chip'+(u.plan==='premium'?'':' warn')+'">'+(u.plan==='premium'?'Premium':'Basic')+'</span></div>'+
+      '<div class="row" style="border-top:1px solid var(--line);padding-top:10px"><span class="muted">Device</span><span class="chip">This phone</span></div></div>'+
+      '<p class="muted">Your account works on one phone at a time. Log out here to use it on another phone.</p>';
+  }
+  function referPage(){
+    var u=me(),n=u.refs||0,goal=3;
+    return back()+'<h2 style="font-size:22px">Refer and earn</h2><p class="muted" style="margin:0">Invite friends. They sign up with your code and you move up.</p>'+
+      '<div class="card"><span class="muted">Your referral code</span><div class="code">'+esc(u.code)+'</div><button class="btn small" data-a="copy" style="align-self:flex-start">Copy code</button></div>'+
+      '<div class="card"><div class="row"><h3 style="font-size:17px">Friends joined</h3><b>'+n+' / '+goal+'</b></div><div class="bar"><span style="width:'+Math.min(100,100*n/goal)+'%"></span></div>'+
+      '<p class="muted" style="margin:0">'+(n>=goal?'Reward unlocked: Premium badge on your profile.':'Invite '+(goal-n)+' more to unlock the Premium badge.')+'</p></div>'+
+      (u.by?'<p class="muted">You joined with code '+esc(u.by)+'.</p>':'');
+  }
+  function planPage(){
+    var u=me(),p=u.plan||'free';
+    function card(id,name,feats,btn){return '<div class="card plan '+(p===id?'current':'')+'"><div class="row"><h3 style="font-size:18px">'+name+'</h3>'+(p===id?'<span class="chip">Current plan</span>':'<span class="chip warn">Free</span>')+'</div><ul class="tick">'+feats.map(function(f){return '<li>'+f+'</li>'}).join('')+'</ul>'+(p===id?'':'<button class="btn" data-a="plan" data-k="'+id+'">'+btn+'</button>')+'</div>'}
+    return back()+'<h2 style="font-size:22px">Subscription</h2><p class="muted" style="margin:0">Both plans cost nothing right now. Switch any time.</p>'+
+      card('free','Basic',['All Physics lectures','Daily challenge','Progress tracking'],'Switch to Basic')+
+      card('premium','Premium',['Everything in Basic','All mock tests','Priority doubt support','Premium badge'],'Get Premium free');
+  }
+  function lookPage(){
+    var th=get('sp_theme','auto');
+    return back()+'<h2 style="font-size:22px">Appearance</h2><div class="card"><div class="seg">'+
+      [['auto','System'],['light','Light'],['dark','Dark']].map(function(x){return '<button data-a="theme" data-k="'+x[0]+'" aria-pressed="'+(th===x[0])+'">'+x[1]+'</button>'}).join('')+'</div></div>';
+  }
+
+  function appView(){
+    var u=me(),p=ui.page,sec=['batches','physics','toppers'].indexOf(p)>=0?p:'';
+    var pages={batches:batchesPage,history:historyPage,physics:physics,toppers:toppers,account:account,profile:profilePage,refer:referPage,plan:planPage,look:lookPage};
+    var isSec=sec!=='';
+    return '<div class="shell" data-sec="'+(p==='toppers'?'toppers':'physics')+'"><header class="top"><div class="bar0"><button class="brand" data-a="page" data-k="batches" aria-label="Home"><img class="logo" src="logo-96.png" alt=""><span>Study<i>Panda</i></span></button>'+
+      '<div class="hbar">'+hdr()+'<button class="avatar" data-a="page" data-k="account" aria-label="Account">'+esc(u.name.charAt(0).toUpperCase())+'</button></div></div>'+
+      ''+
+      '</header><main>'+pages[p]()+'</main></div>'+(ui.toast?'<div class="toast" role="status">'+esc(ui.toast)+'</div>':'');
+  }
+  function render(){
+    var th=get('sp_theme','auto');
+    if(th==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',th);
+    document.getElementById('app').innerHTML=(ui.loading?loadView():me()?appView():authView())+(ui.tgpop&&me()?tgModal():'')+(ui.nb?nbBanner():'')+(ui.updpop?updModal():'')+(ui.apkpop?apkModal():'');
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener('input',function(e){if(e.target.id==='rf')ui.rf=e.target.value.trim().toUpperCase();if(e.target.id==='ph')ui.ph=e.target.value;if(e.target.id==='em')ui.em=e.target.value;if(e.target.id==='pw')ui.pw=e.target.value;if(e.target.id==='pn')ui.pname=e.target.value.trim();if(e.target.id==='pc')ui.pcode=e.target.value;if(e.target.id==='sq'){ui.q=e.target.value;var bl=document.getElementById('bl');if(bl)bl.innerHTML=batchList()+vlist()}});
+  document.addEventListener('submit',function(e){
+    if(e.target.id==='payf'){e.preventDefault();var pb=payBatch(),per2=!!(pb&&pb.access==='paid'&&+pb.price>0),rec={uid:session,email:me().email,name:me().name,utr:document.getElementById('utr').value.trim(),status:'pending',ts:Date.now()},wr;
+      if(per2){rec.bid=pb.id;rec.bname=pb.t;rec.price=+pb.price;wr=db.ref('bsubs/'+session+'/'+pb.id).set(rec).then(function(){bRecs[pb.id]=rec})}
+      else{wr=db.ref('subs/'+session).set(rec).then(function(){subRec=rec})}
+      wr.then(function(){toast('Request sent');render()}).catch(function(){toast('Could not send. Ask the admin to publish the latest database rules.')});
+      return}
+    if(e.target.id==='addf'){
+      e.preventDefault();var f=e.target,m=me();
+      m.batches=(m.batches||[]).concat([{id:'c'+Date.now(),t:f.nm.value.trim(),s:f.sb.value.trim()||'Custom batch',tags:[f.tg.value.trim()||'Custom'],src:(['pw','nt','kgs'].indexOf(ui.tab)>=0?ui.tab:''),d:f.dt.value.trim()||'Anytime',c:['#0f766e','#0b3d4a']}]);
+      ui.addOpen=false;save();return toast('Batch added');
+    }
+  });
+
+
+  /* ---------- app update check ---------- */
+  var BUILD='1796537384';
+  function hasBuild(){return /^\d+$/.test(BUILD)}
+  function buildLabel(){if(!hasBuild())return 'dev';var d=new Date(+BUILD*1000);return d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getFullYear()+', '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+  var lastChk=0;
+  function checkUpdate(manual){
+    if(!hasBuild()){if(manual)toast('Development version, no update check');return}
+    if(!manual&&Date.now()-lastChk<60000)return;lastChk=Date.now();
+    fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('x');return r.json()}).then(function(d){
+      if(d&&d.build&&String(d.build)!==BUILD){
+        var rb=String(d.build);
+        if(location.search.indexOf('v='+rb)>=0)return;
+        if(get('sp_applied','')===rb){location.replace(location.pathname+'?v='+rb);return}
+        ui.updpop=rb;render()}
+      else checkApk(manual)
+    }).catch(function(){if(manual)toast('Could not check for update. Check internet.')})}
+  function updModal(){return '<div style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:grid;place-items:center;padding:20px" role="dialog" aria-modal="true" aria-label="Update available"><div class="card" style="max-width:380px;width:100%;text-align:center;gap:12px"><div style="font-size:42px">🚀</div><h2 style="font-size:22px">New update available</h2><p class="muted" style="margin:0">A new version of StudyPanda is ready with the latest improvements. Update now to continue.</p><button class="btn" data-a="updnow">Update now</button><button class="btn ghost" data-a="updlater">Later</button></div></div>'}
+  function applyUpdate(){var v=ui.updpop||String(Date.now());set('sp_applied',v);location.replace(location.pathname+'?v='+v)}
+  checkUpdate(false);
+  try{var AI=plug('App');if(AI&&AI.getInfo)AI.getInfo().then(function(i){ui.apkb=+(i&&i.build)||0;render()}).catch(function(){})}catch(e){}
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checkUpdate(false)});
+
+  /* ---------- APK (native) update ---------- */
+  function checkApk(manual){
+    var native=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+    if(!native){if(manual)toast('You are on the latest version');return}
+    var A=plug('App');
+    function go(cur){
+      var need=+SET.apkVer||0;
+      if(!SET.apkUrl||!need){if(manual)toast('You are on the latest version');return}
+      var old=(cur!==null?need>cur:true)&&need>(+get('sp_apkack',0)||0);
+      if(old&&(manual||!ui.apkseen)){ui.apkpop=true;render()}
+      else if(manual)toast('You are on the latest version')}
+    (session?rd('/settings').then(function(d){if(d){SET=d;set('sp_set',d)}}):Promise.resolve()).catch(function(){}).then(function(){
+      if(A&&A.getInfo)return A.getInfo().then(function(i){ui.apkb=+(i&&i.build)||0;go(ui.apkb)}).catch(function(){go(null)});
+      go(null)})}
+  function apkModal(){return '<div style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:51;display:grid;place-items:center;padding:20px" role="dialog" aria-modal="true" aria-label="App update"><div class="card" style="max-width:380px;width:100%;text-align:center;gap:12px"><div style="font-size:42px">📲</div><h2 style="font-size:22px">New app version</h2><p class="muted" style="margin:0">'+esc(SET.apkMsg||'A new version of the StudyPanda app is available. Download and install it to get the latest features.')+'</p><button class="btn" data-a="apknow">Download update</button><button class="btn ghost" data-a="apklater">Later</button></div></div>'}
+  /* ---------- Android back button ---------- */
+  function appBack(){
+    if(!session||ui.loading){return exitApp()}
+    if(ui.tgpop){set('sp_tgday',today());ui.tgpop=false;return render()}
+    if(ui.vid){ui.vid=null;return render()}
+    if(ui.pay){ui.pay=null;return render()}
+    if(ui.addOpen){ui.addOpen=false;return render()}
+    if(ui.open){ui.open=null;return render()}
+    if(ui.sub&&ui.page==='physics'&&curBatch()&&curBatch().sub){ui.sub=null;return render()}
+    if(['profile','refer','plan','look'].indexOf(ui.page)>=0){ui.page='account';window.scrollTo(0,0);return render()}
+    if(ui.page!=='batches'){ui.page='batches';window.scrollTo(0,0);return render()}
+    exitApp()}
+  function exitApp(){try{plug('App').exitApp()}catch(e){}}
+  try{var AP=plug('App');if(AP&&AP.addListener){AP.addListener('backButton',function(){appBack()})}}catch(e){}
+  function navKey(){return ui.page+'|'+(ui.open||'')+'|'+(ui.vid||'')}
+  function pushNav(){try{history.pushState({page:ui.page,open:ui.open},'')}catch(x){}}
+  try{history.replaceState({page:ui.page,open:ui.open},'')}catch(x){}
+  window.addEventListener('popstate',function(e){
+    var st=e.state||{page:'batches',open:null};
+    ui.vid=null;ui.pay=null;ui.page=st.page;ui.open=st.open;ui.addOpen=false;window.scrollTo(0,0);render();
+  });
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-a]');if(!b)return;
+    var a=b.dataset.a,k=b.dataset.k,u=me(),before=navKey();
+    if(a==='page'){ui.vid=null;ui.pay=null;ui.page=k;ui.open=null;window.scrollTo(0,0)}
+    else if(a==='open')ui.open=k;
+    else if(a==='closech')ui.open=null;
+    else if(a==='idone'){u.done[k]=!u.done[k];if(!u.done[k])delete u.done[k];save()}
+    else if(a==='item'){var it=findItem(k);if(!it)return;if(!(it.free||batchOk(curBatch()))){ui.pay=k;ui.paybid=ui.bid;pullSub()}else if((it.k||'lec')==='lec')ui.vid=k;else{openExt(it.u);u.done[k]=true;save()}}
+    else if(a==='pick'){ui.picked=+k;if(+k===quiz[ui.qi].a)ui.score++}
+    else if(a==='next'){ui.picked=null;if(ui.qi+1>=quiz.length)ui.done=true;else ui.qi++}
+    else if(a==='retry'){ui.qi=0;ui.picked=null;ui.score=0;ui.done=false}
+    else if(a==='test'){u.tests=u.tests||{};u.tests[k]=true;save();return toast('Test marked as attempted')}
+    else if(a==='copy'){try{navigator.clipboard.writeText(u.code).then(function(){toast('Code copied')},function(){toast('Select the code and copy it')})}catch(x){toast('Select the code and copy it')}return}
+    else if(a==='plan'){u.plan=k;save();return toast(k==='premium'?'Premium activated':'Switched to Basic')}
+    else if(a==='theme'){set('sp_theme',k)}
+    else if(a==='logout'){var uid0=session;ui.page='batches';ui.err='';(uid0?db.ref('users/'+uid0+'/device').remove():Promise.resolve()).catch(function(){}).then(function(){subRec=null;auth.signOut()});return}
+    else if(a==='gsign'){gsign();return}
+    else if(a==='emailgo'){emailGo();return}
+    else if(a==='forgot'){forgotPw();return}
+    else if(a==='chkupd'){checkUpdate(true);return}
+    else if(a==='updnow'){applyUpdate();return}
+    else if(a==='updlater'){ui.updpop=null}
+    else if(a==='subopen'){ui.sub=k;ui.open=null;window.scrollTo(0,0)}
+    else if(a==='closesub'){ui.sub=null;ui.open=null;window.scrollTo(0,0)}
+    else if(a==='annall'){ui.annAll=!ui.annAll}
+    else if(a==='apknow'){var u0=SET.apkUrl||'';ui.apkpop=false;set('sp_apkack',+SET.apkVer||0);if(/^https:\/\//i.test(u0))openExt(u0)}
+    else if(a==='apklater'){ui.apkpop=false;ui.apkseen=true}
+    else if(a==='togpw'){ui.showpw=!ui.showpw}
+    else if(a==='amode'){ui.am=b.dataset.k;ui.err=''}
+    else if(a==='sendotp'){sendOtp();return}
+    else if(a==='verifyotp'){verifyOtp();return}
+    else if(a==='changenum'){ui.pstep='phone';ui.pcode='';ui.pvid='';ui.pconf=null;ui.err=''}
+    else if(a==='addtoggle'){ui.addOpen=!ui.addOpen}
+    else if(a==='tab'){ui.tab=k}
+    else if(a==='fav'){u.fav=u.fav||{};if(u.fav[k])delete u.fav[k];else u.fav[k]=true;save();render();return}
+    else if(a==='study'){var sb0=batches.filter(function(x){return x.id===k})[0];u.hist=[k].concat((u.hist||[]).filter(function(x){return x!==k})).slice(0,15);save();ui.vid=null;if(sb0&&!batchOk(sb0)){ui.pay='__open';ui.paybid=k;ui.page='batches';pullSub()}else{ui.bid=k;ui.sub=null;ui.annAll=false;ui.page='physics';ui.open=null}window.scrollTo(0,0)}
+    else if(a==='preview'){ui.bid=ui.paybid;ui.sub=null;ui.annAll=false;ui.open=null;ui.page='physics';ui.pay=null;window.scrollTo(0,0)}
+    else if(a==='hsearch'){ui.page='batches';ui.tab='all';if(navKey()!==before)pushNav();render();var q=document.getElementById('sq');if(q)q.focus();return}
+    else if(a==='hfav'){ui.page='batches';ui.tab='fav'}
+    else if(a==='hist'){ui.page='history';window.scrollTo(0,0)}
+    else if(a==='refresh'){return toast('Batches refreshed')}
+    else if(a==='clrhist'){u.hist=[];save()}
+    else if(a==='themet'){var th=get('sp_theme','auto'),cur=th==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):th;set('sp_theme',cur==='dark'?'light':'dark')}
+    else if(a==='play'){var vv=vids.filter(function(x){return x.id===k})[0];if(vv&&(vv.free||subOk()))ui.vid=k;else{ui.pay=k;pullSub()}window.scrollTo(0,0)}
+    else if(a==='tgjoin'){set('sp_tgday',today());ui.tgpop=false;setTimeout(render,400);return}
+    else if(a==='nbclose'){ui.nb=null}
+    else if(a==='nenable'){try{Notification.requestPermission().then(render)}catch(x){}return}
+    else if(a==='tgclose'){set('sp_tgday',today());ui.tgpop=false}
+    else if(a==='payclose'){ui.pay=null}
+    else if(a==='refreshsub'){pullSub();return toast('Checking...')}
+    else if(a==='vclose'){ui.vid=null}
+
+    if(navKey()!==before)pushNav();
+    render();
+  });
+  ui.tgpop=get('sp_tgday','')!==today();
+  ln();setInterval(ln,30000);document.addEventListener('visibilitychange',function(){if(!document.hidden)ln()});
+  render();
+})();
+</script>
+</body>
+</html>
