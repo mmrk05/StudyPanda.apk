@@ -522,7 +522,7 @@ button.brand{display:flex;align-items:center;gap:10px}
 
 
   /* ---------- app update check ---------- */
-  var BUILD='1796537384';
+  var BUILD='1796547237';
   function hasBuild(){return /^\d+$/.test(BUILD)}
   function buildLabel(){if(!hasBuild())return 'dev';var d=new Date(+BUILD*1000);return d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getFullYear()+', '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
   var lastChk=0;
