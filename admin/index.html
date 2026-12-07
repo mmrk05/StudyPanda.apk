@@ -148,7 +148,16 @@ var bsubs={};
 function lsub(){if(on){rd('/subs').then(function(d){subs=d||{};render()}).catch(function(){});rd('/bsubs').then(function(d){bsubs=d||{};render()}).catch(function(){})}}
 function allReq(){var L=Object.values(subs).filter(Boolean);Object.keys(bsubs).forEach(function(u){var m=bsubs[u]||{};Object.keys(m).forEach(function(b){if(m[b])L.push(m[b])})});return L.sort(function(a,b){return b.ts-a.ts})}
 function fld(id,l,v,t){return '<div class="field"><label for="'+id+'">'+l+'</label><input id="'+id+'" type="'+(t||'text')+'" value="'+esc(v||'')+'"'+(t==='number'?' min="0"':'')+'></div>'}
-function setCard(){return '<form id="setf" class="card"><h3 style="font-size:17px">App settings</h3><span class="muted">Subscription, price and UPI are set inside each batch (Batches tab → Edit).</span>'+fld('stg','Telegram channel link (Home button + daily popup)',SET.tg||'https://t.me/+A1WBqunmhZcxZDll','url')+'<h3 style="font-size:17px;margin-top:6px">App (APK) update popup</h3><span class="muted">Fill only when a new APK is really needed. Students on an older APK will see a Download popup.</span>'+fld('sapkv','New APK version number (build the APK with the same number)',SET.apkVer||'','number')+fld('sapku','APK download link (https://)',SET.apkUrl)+fld('sapkm','Popup message (optional)',SET.apkMsg)+'<button class="btn" type="submit">Save</button></form><p class="muted" style="text-align:center">Panel version: '+buildLabel()+'</p>'}
+function setCard(){
+var on=!!(SET.apkUrl&&+SET.apkVer>0);
+return '<form id="setf" class="card"><h3 style="font-size:17px">App settings</h3><span class="muted">Subscription, price and UPI are set inside each batch (Batches tab → Edit).</span>'+fld('stg','Telegram channel link (Home button + daily popup)',SET.tg||'https://t.me/+A1WBqunmhZcxZDll','url')+'<button class="btn" type="submit">Save</button></form>'+
+'<form id="updf" class="card"><div class="row"><h3 style="font-size:17px">📲 App update</h3><span class="chip '+(on?'warn':'good')+'">'+(on?'Popup ON · v'+(+SET.apkVer)+(SET.apkForce?' · forced':''):'Popup OFF')+'</span></div>'+
+'<span class="muted">Changes to design, batches and content reach students automatically. Use this only when a <b>new APK file</b> must be installed.</span>'+
+'<ol class="muted" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px"><li>Build the new APK (GitHub → Actions → Run workflow, type the same version number).</li><li>Upload the APK somewhere (Google Drive / GitHub release) and copy its https link.</li><li>Enter the version number and link below, then tap Publish update.</li></ol>'+
+fld('sapkv','New version number (higher than the last one)',SET.apkVer||'','number')+fld('sapku','APK download link (https://)',SET.apkUrl,'url')+fld('sapkm','Message for students (optional)',SET.apkMsg)+
+'<label class="muted" style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="force" style="width:auto"'+(SET.apkForce?' checked':'')+'> Force update (students cannot skip the popup)</label>'+
+'<div class="err" role="alert">'+esc(err)+'</div><button class="btn" type="submit">Publish update</button>'+(on?'<button class="btn ghost" type="button" data-a="updoff">Turn popup off</button>':'')+
+'<span class="muted">Admin panel version: '+buildLabel()+'</span></form>'}
 function reqCard(){var L=allReq();
 return '<div class="card"><div class="row"><h3 style="font-size:17px">Payment requests ('+L.length+')</h3><button class="btn ghost small" data-a="rsub">Refresh</button></div>'+(L.length?L.map(function(s){return '<div style="border-top:1px solid var(--line);padding-top:10px"><div class="row"><b>'+esc(s.name)+' · '+esc(s.email||'')+'</b><span class="chip'+(s.status==='approved'?' good':s.status==='pending'?' warn':'')+'">'+esc(s.status)+'</span></div><div class="muted">UTR: '+esc(s.utr)+'</div><div class="row" style="justify-content:flex-start;margin-top:8px">'+(s.status!=='approved'?'<button class="btn small" data-a="ap" data-k="'+esc(s.uid)+'" data-b="'+esc(s.bid||'')+'">Approve</button>':'')+(s.status!=='rejected'?'<button class="btn ghost small" data-a="rj" data-k="'+esc(s.uid)+'" data-b="'+esc(s.bid||'')+'">'+(s.status==='approved'?'Revoke':'Reject')+'</button>':'')+'</div></div>'}).join(''):'<span class="muted">No requests yet.</span>')+('')+'</div>'}
 function lu(){if(on)rd('/users').then(function(d){stu=d||{};render()}).catch(function(){})}
@@ -162,7 +171,7 @@ function lbt(){if(on)rd('/batches').then(function(d){bt=d?(Array.isArray(d)?d:Ob
 var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function chipB(b){if(b.access!=='free'&&+b.price>0)return '<span class="chip warn">₹'+(+b.price)+(b.valid?' · '+esc(b.valid):'')+'</span>';if(b.access==='paid')return '<span class="chip warn">Paid · set price</span>';return '<span class="chip good">Free</span>'}
 
-var BUILD='1796568060';
+var BUILD='1796616320';
 function hasBuild(){return /^\d+$/.test(BUILD)}
 function buildLabel(){if(!hasBuild())return 'dev (not from GitHub)';var d=new Date(+BUILD*1000);return d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()+', '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
 function chkNew(){if(!hasBuild())return;fetch('../version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){var rb=d&&d.build?String(d.build):'';if(rb&&rb!==BUILD&&location.search.indexOf('v='+rb)<0)location.replace(location.pathname+'?v='+rb)}).catch(function(){})}
@@ -261,7 +270,8 @@ if(bli&&!/^https:\/\//i.test(bli)){err='Payment link must start with https://';r
 var o={t:bn,s:el2.bs.value.trim()||'New batch',src:el2.bsec.value,tags:[el2.btag.value.trim()||'Batch'],tg:btg,access:acc,price:acc==='paid'?pr:0,plan:el2.bpl.value.trim(),valid:el2.bva.value.trim(),upi:el2.bupi.value.trim(),payee:el2.bpe.value.trim(),link:bli,img:bform.img||'',sd:sd};
 if(E){Object.assign(E,o);E.d=sd?fmtD(sd):(E.d||'Anytime');bform={open:false,edit:null,img:''};err='';sb();return msg('Batch updated')}
 o.id='b'+uid();o.d=sd?fmtD(sd):'Anytime';o.c=['#0f766e','#0b3d4a'];o.sub=[];bt.unshift(o);bform={open:false,edit:null,img:''};err='';mbid=o.id;sb();window.scrollTo(0,0);return msg('Batch created. Now add chapters.')}
-if(i==='setf'){SET=Object.assign({},SET,{tg:/^https:\/\//i.test(q('stg'))?q('stg'):'',apkVer:Math.max(0,+q('sapkv')||0),apkUrl:/^https:\/\//i.test(q('sapku'))?q('sapku'):'',apkMsg:q('sapkm')});set('sp_set',SET);put('/settings.json',SET);msg('Saved')}});
+if(i==='setf'){SET=Object.assign({},SET,{tg:/^https:\/\//i.test(q('stg'))?q('stg'):''});set('sp_set',SET);put('/settings.json',SET);msg('Saved')}
+if(i==='updf'){var uv=Math.round(+q('sapkv')||0),ul=q('sapku');if(uv<1){err='Enter the new version number (1 or more).';return render()}if(!/^https:\/\//i.test(ul)){err='The download link must start with https://';return render()}err='';SET=Object.assign({},SET,{apkVer:uv,apkUrl:ul,apkMsg:q('sapkm'),apkForce:!!e.target.elements.force.checked});set('sp_set',SET);put('/settings.json',SET);return msg('Update popup is ON for version '+uv)}});
 function refreshAll(){chkNew();if(!on)return;if(bform.open){msg('Save or cancel the form first');return}lv();lbt();lnotif();lset();lsub();lu();msg('Refreshing…')}
 
   /* ---------- pull down to refresh ---------- */
@@ -275,6 +285,7 @@ function refreshAll(){chkNew();if(!on)return;if(bform.open){msg('Save or cancel 
   })();
 document.addEventListener('change',function(e){if(e.target.id==='bacc'){var pf=document.getElementById('paidflds');if(pf)pf.style.display=e.target.value==='paid'?'flex':'none'}if(e.target.id==='bimg'&&e.target.files&&e.target.files[0]){var f=e.target.files[0];if(f.size>15*1024*1024){msg('Image too large');return}pickImg(f,function(d){bform.img=d;var pv=document.getElementById('imgprev');if(pv){pv.src=d;pv.style.display='block'}})}});
 document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;
+if(b.dataset.a==='updoff'){SET=Object.assign({},SET,{apkVer:0,apkUrl:'',apkMsg:'',apkForce:false});set('sp_set',SET);put('/settings.json',SET);msg('Update popup turned off');return}
 if(b.dataset.a==='tab'){tab=b.dataset.k;set('sp_atab',tab);window.scrollTo(0,0);return render()}
 if(b.dataset.a==='bnew'){bform={open:true,edit:null,img:''};err='';return render()}
 if(b.dataset.a==='bedit'){var EB=bt.filter(function(x){return x.id===b.dataset.k})[0];if(EB){bform={open:true,edit:EB.id,img:EB.img||''};err='';render();window.scrollTo(0,0)}return}

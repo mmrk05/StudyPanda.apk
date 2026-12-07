@@ -526,7 +526,7 @@ button.brand{display:flex;align-items:center;gap:10px}
 
 
   /* ---------- app update check ---------- */
-  var BUILD='1796568060';
+  var BUILD='1796616320';
   function hasBuild(){return /^\d+$/.test(BUILD)}
   function buildLabel(){if(!hasBuild())return 'dev';var d=new Date(+BUILD*1000);return d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getFullYear()+', '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
   var lastChk=0;
@@ -566,15 +566,17 @@ button.brand{display:flex;align-items:center;gap:10px}
     function go(cur){
       var need=+SET.apkVer||0;
       if(!SET.apkUrl||!need){if(manual)toast('You are on the latest version');return}
-      var old=(cur!==null?need>cur:true)&&need>(+get('sp_apkack',0)||0);
-      if(old&&(manual||!ui.apkseen)){ui.apkpop=true;render()}
+      var force=!!SET.apkForce&&cur!==null,old=(cur!==null?need>cur:true)&&(force||need>(+get('sp_apkack',0)||0));
+      if(old&&(manual||force||!ui.apkseen)){ui.apkpop=true;render()}
       else if(manual)toast('You are on the latest version')}
     (session?rd('/settings').then(function(d){if(d){SET=d;set('sp_set',d)}}):Promise.resolve()).catch(function(){}).then(function(){
       if(A&&A.getInfo)return A.getInfo().then(function(i){ui.apkb=+(i&&i.build)||0;go(ui.apkb)}).catch(function(){go(null)});
       go(null)})}
-  function apkModal(){return '<div style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:51;display:grid;place-items:center;padding:20px" role="dialog" aria-modal="true" aria-label="App update"><div class="card" style="max-width:380px;width:100%;text-align:center;gap:12px"><div style="font-size:42px">📲</div><h2 style="font-size:22px">New app version</h2><p class="muted" style="margin:0">'+esc(SET.apkMsg||'A new version of the StudyPanda app is available. Download and install it to get the latest features.')+'</p><button class="btn" data-a="apknow">Download update</button><button class="btn ghost" data-a="apklater">Later</button></div></div>'}
+  function apkModal(){return '<div style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:51;display:grid;place-items:center;padding:20px" role="dialog" aria-modal="true" aria-label="App update"><div class="card" style="max-width:380px;width:100%;text-align:center;gap:12px"><div style="font-size:42px">📲</div><h2 style="font-size:22px">'+(SET.apkForce?'Update required':'New app version')+'</h2><p class="muted" style="margin:0">'+esc(SET.apkMsg||'A new version of the StudyPanda app is available. Download and install it to get the latest features.')+'</p><button class="btn" data-a="apknow">Download update</button>'+(SET.apkForce?'':'<button class="btn ghost" data-a="apklater">Later</button>')+'</div></div>'}
   /* ---------- Android back button ---------- */
   function appBack(){
+    if(ui.apkpop){if(!SET.apkForce){ui.apkpop=false;ui.apkseen=true;render()}return}
+    if(ui.updpop){ui.updpop=null;return render()}
     if(!session||ui.loading){return exitApp()}
     if(ui.tgpop){set('sp_tgday',today());ui.tgpop=false;return render()}
     if(ui.vid){ui.vid=null;return render()}
