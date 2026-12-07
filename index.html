@@ -526,7 +526,7 @@ button.brand{display:flex;align-items:center;gap:10px}
 
 
   /* ---------- app update check ---------- */
-  var BUILD='1796618008';
+  var BUILD='1796618981';
   function hasBuild(){return /^\d+$/.test(BUILD)}
   function buildLabel(){if(!hasBuild())return 'dev';var d=new Date(+BUILD*1000);return d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getFullYear()+', '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
   var lastChk=0;
@@ -546,16 +546,23 @@ button.brand{display:flex;align-items:center;gap:10px}
   checkUpdate(false);
   try{var AI=plug('App');if(AI&&AI.getInfo)AI.getInfo().then(function(i){ui.apkb=+(i&&i.build)||0;render()}).catch(function(){})}catch(e){}
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checkUpdate(false)});
-  function refreshAll(){lastChk=0;if(session){loadAll()}checkUpdate(false);toast('Refreshing…')}
+  function refreshAll(){lastChk=0;if(session){loadAll()}checkUpdate(false)}
 
-  /* ---------- pull down to refresh ---------- */
+  /* ---------- pull down to refresh (spinner only, no text) ---------- */
   (function(){
-    var sy=0,pull=0,act=false,ind=null,TH=70;
-    function mk(){if(ind)return ind;ind=document.createElement('div');ind.setAttribute('aria-hidden','true');ind.style.cssText='position:fixed;left:50%;top:0;z-index:60;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:99px;padding:8px 16px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none;transition:transform .15s;transform:translate(-50%,-80px)';document.body.appendChild(ind);return ind}
-    function hide(){if(ind)ind.style.transform='translate(-50%,-80px)'}
-    document.addEventListener('touchstart',function(e){act=false;if((window.scrollY||0)>0||!e.touches||e.touches.length!==1)return;sy=e.touches[0].clientY;pull=0;act=true},{passive:true});
-    document.addEventListener('touchmove',function(e){if(!act)return;if((window.scrollY||0)>0){act=false;hide();return}var dy=e.touches[0].clientY-sy;if(dy<=0){pull=0;hide();return}pull=Math.min(dy,130);var el=mk();el.textContent=pull>=TH?'↻ Release to refresh':'↓ Pull down to refresh';el.style.transform='translate(-50%,calc('+Math.round(pull*0.55)+'px + env(safe-area-inset-top,0px) - 10px))'},{passive:true});
-    document.addEventListener('touchend',function(){if(!act)return;act=false;hide();if(pull>=TH)refreshAll();pull=0},{passive:true});
+    var sy=0,pull=0,act=false,ind=null,ring=null,TH=70,busy=false;
+    function mk(){if(ind)return ind;
+      var st=document.createElement('style');st.textContent='@keyframes spspin{to{transform:rotate(360deg)}}';(document.head||document.body).appendChild(st);
+      ind=document.createElement('div');ind.setAttribute('aria-hidden','true');
+      ind.style.cssText='position:fixed;left:calc(50% - 19px);top:0;z-index:60;width:38px;height:38px;border-radius:50%;background:var(--surface);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.28);display:grid;place-items:center;pointer-events:none;transition:transform .18s,opacity .18s;transform:translateY(-80px);opacity:0';
+      ring=document.createElement('div');
+      ring.style.cssText='width:20px;height:20px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);box-sizing:border-box';
+      ind.appendChild(ring);document.body.appendChild(ind);return ind}
+    function hide(){if(!ind)return;ind.style.transform='translateY(-80px)';ind.style.opacity='0';ring.style.animation=''}
+    document.addEventListener('touchstart',function(e){act=false;if(busy||(window.scrollY||0)>0||!e.touches||e.touches.length!==1)return;sy=e.touches[0].clientY;pull=0;act=true},{passive:true});
+    document.addEventListener('touchmove',function(e){if(!act)return;if((window.scrollY||0)>0){act=false;hide();return}var dy=e.touches[0].clientY-sy;if(dy<=0){pull=0;hide();return}pull=Math.min(dy,130);var el=mk();el.style.transition='none';el.style.opacity=String(Math.min(1,pull/TH));el.style.transform='translateY(calc('+Math.round(pull*0.55)+'px + env(safe-area-inset-top,0px) - 6px))';ring.style.transform='rotate('+Math.round(pull*4)+'deg)'},{passive:true});
+    document.addEventListener('touchend',function(){if(!act)return;act=false;var go=pull>=TH;pull=0;if(!ind)return;ind.style.transition='transform .18s,opacity .18s';
+      if(go){busy=true;ind.style.transform='translateY(calc(40px + env(safe-area-inset-top,0px)))';ind.style.opacity='1';ring.style.transform='';ring.style.animation='spspin .7s linear infinite';refreshAll();setTimeout(function(){hide();busy=false},900)}else hide()},{passive:true});
   })();
 
   /* ---------- APK (native) update ---------- */
